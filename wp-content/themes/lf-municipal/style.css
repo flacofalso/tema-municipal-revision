@@ -1,0 +1,516 @@
+/*
+Theme Name: La Florida Municipal
+Theme URI: https://www.laflorida.cl/
+Author: Municipalidad de La Florida - Dirección de Comunicaciones
+Description: Tema propio del sitio municipal. Trámites por tema, noticias con aprobación, campañas con vigencia, documentos oficiales protegidos y álbumes de Flickr. Sin maquetadores ni plugins de pago. Accesibilidad WCAG 2.1 AA (DS N°1/2015).
+Version: 1.1.0
+Requires at least: 6.4
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: lf-municipal
+*/
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PARTE 1: estilos del prototipo (se copian tal cual de prototipo/src/styles/global.css)
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Paleta LF26 y combinaciones accesibles: ver informe/identidad-visual.md (contraste WCAG 2.1 AA). */
+:root {
+  --verde-oscuro: #003300;   /* títulos, cabecera, botón principal: 14,25:1 sobre blanco */
+  --texto: #171516;          /* párrafos: 18,18:1 */
+  --enlace: #2056b2;         /* enlaces: 6,92:1 */
+  --verde: #447d00;          /* destacados: 5,02:1 */
+  --crema: #fffaec;
+  --blanco: #ffffff;
+  --lima: #beef00;           /* solo sobre verde oscuro: 10,54:1 */
+  --lima-claro: #e0f48c;
+  --amarillo: #ffd700;       /* franja de aviso, con texto casi negro: 12,96:1 */
+  --gris-linea: #8b8780;     /* solo líneas, nunca texto */
+
+  /* Museo Sans llegará vía Adobe Fonts (proyecto web en la cuenta institucional).
+     Mientras tanto, fuente del sistema como respaldo. */
+  --fuente: "museo-sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ancho: 72rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-weight: 300;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--texto);
+  background: var(--blanco);
+}
+
+h1, h2, h3 { color: var(--verde-oscuro); line-height: 1.2; font-weight: 900; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); margin: 0 0 1rem; }
+h2 { font-size: clamp(1.35rem, 3.5vw, 1.75rem); margin: 2rem 0 0.75rem; }
+h3 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+strong, b { font-weight: 700; }
+
+a { color: var(--enlace); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* Foco visible para quienes navegan con teclado (WCAG 2.4.7) */
+:focus-visible { outline: 3px solid var(--verde-oscuro); outline-offset: 3px; }
+.oscuro :focus-visible { outline-color: var(--lima); }
+
+.contenedor { max-width: var(--ancho); margin: 0 auto; padding: 0 1rem; }
+
+.saltar {
+  position: absolute; left: 1rem; top: -4rem;
+  background: var(--amarillo); color: var(--texto);
+  padding: 0.75rem 1rem; font-weight: 700; z-index: 10;
+}
+.saltar:focus { top: 0.5rem; }
+
+/* Franja de versión de prueba */
+.prueba { background: var(--amarillo); color: var(--texto); font-size: 0.95rem; }
+.prueba p { margin: 0; padding: 0.5rem 0; }
+.prueba a { color: var(--texto); font-weight: 700; }
+
+/* Barra superior y cabecera */
+.oscuro { background: var(--verde-oscuro); color: var(--crema); }
+.oscuro a { color: var(--crema); }
+
+.barra-superior ul {
+  list-style: none; margin: 0; padding: 0.4rem 0;
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.9rem;
+}
+.barra-superior .linea-1416 { color: var(--lima); font-weight: 700; }
+
+.cabecera { border-top: 1px solid #1f4d1f; }
+.cabecera .contenedor {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.75rem; padding-top: 1rem; padding-bottom: 1rem;
+}
+.marca { font-weight: 900; font-size: 1.4rem; text-decoration: none; line-height: 1.1; }
+.marca span { display: block; font-weight: 500; font-size: 0.95rem; color: var(--lima-claro); }
+
+.menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.menu a { font-weight: 500; text-decoration: none; padding: 0.5rem 0; display: inline-block; min-height: 44px; }
+.menu a:hover, .menu a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--lima); text-decoration-thickness: 3px; }
+
+/* Buscador */
+.buscador { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0.5rem; }
+.buscador label { flex-basis: 100%; font-weight: 700; }
+.buscador input {
+  flex: 1 1 14rem; min-height: 48px; font: inherit; font-weight: 500;
+  padding: 0.5rem 0.75rem; border: 2px solid var(--verde-oscuro); border-radius: 4px;
+}
+.boton {
+  display: inline-block; min-height: 48px; padding: 0.7rem 1.25rem;
+  background: var(--verde-oscuro); color: var(--blanco); border: 2px solid var(--verde-oscuro);
+  border-radius: 4px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.boton:hover { background: var(--blanco); color: var(--verde-oscuro); }
+
+/* Portada */
+.portada-inicio { background: var(--crema); padding: 2rem 0 1.5rem; }
+.accesos { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.accesos a {
+  display: flex; align-items: center; min-height: 64px; padding: 0.75rem 1rem;
+  background: var(--blanco); border: 2px solid var(--verde-oscuro); border-radius: 6px;
+  color: var(--verde-oscuro); font-weight: 700; text-decoration: none;
+}
+.accesos a:hover { background: var(--verde-oscuro); color: var(--blanco); }
+
+.campana {
+  display: grid; gap: 1rem; margin: 2rem 0; padding: 1.5rem;
+  background: var(--verde-oscuro); color: var(--crema); border-radius: 8px;
+}
+.campana h2 { color: var(--lima); margin-top: 0; }
+.campana .boton { background: var(--lima); color: var(--verde-oscuro); border-color: var(--lima); }
+.campana .boton:hover { background: var(--crema); border-color: var(--crema); }
+
+.temas { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.temas a { display: block; padding: 1rem; border-left: 6px solid var(--verde); background: var(--crema); text-decoration: none; height: 100%; }
+.temas a strong { display: block; color: var(--verde-oscuro); font-size: 1.1rem; margin-bottom: 0.25rem; text-decoration: underline; text-decoration-color: transparent; }
+.temas a:hover strong { text-decoration-color: currentColor; }
+.temas a span { color: var(--texto); }
+
+/* Listados de fichas */
+.lista-fichas { padding-left: 1.25rem; }
+.lista-fichas li { margin: 0.5rem 0; }
+.etiqueta { font-size: 0.85rem; color: var(--texto); }
+.pendiente { color: var(--texto); }
+
+/* Ficha */
+.migas { font-size: 0.95rem; margin: 1.5rem 0 1rem; }
+.migas ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.migas li + li::before { content: "›"; margin-right: 0.35rem; }
+
+.ficha { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; }
+@media (min-width: 60rem) { .ficha { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); } }
+.resumen { font-size: 1.2rem; font-weight: 500; }
+.accion { margin: 1.5rem 0; padding: 1.25rem; background: var(--crema); border-left: 6px solid var(--verde-oscuro); }
+.accion p { margin: 0.75rem 0 0; font-size: 0.95rem; }
+.ficha table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+.ficha th, .ficha td { border: 1px solid var(--gris-linea); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.ficha th { background: var(--crema); }
+.lateral { border-top: 6px solid var(--verde); padding-top: 1rem; }
+.lateral h2 { font-size: 1.15rem; margin-top: 0; }
+.lateral dl { margin: 0; }
+.lateral dt { font-weight: 700; margin-top: 1rem; }
+.lateral dd { margin: 0; }
+.aviso-borrador { background: var(--amarillo); color: var(--texto); padding: 0.75rem 1rem; border-radius: 4px; }
+
+/* Estructura municipal */
+.arbol, .arbol ul { list-style: none; padding-left: 1.25rem; margin: 0.25rem 0; }
+.arbol > li { margin: 0.5rem 0; }
+.arbol details > summary { cursor: pointer; font-weight: 700; color: var(--verde-oscuro); padding: 0.35rem 0; min-height: 44px; }
+.arbol .tipo { font-size: 0.85rem; font-weight: 300; color: var(--texto); }
+
+/* Pie */
+.pie { margin-top: 3rem; padding: 2rem 0; }
+.pie .columnas { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.pie h2 { color: var(--lima); font-size: 1.05rem; margin: 0 0 0.5rem; }
+.pie ul { list-style: none; padding: 0; margin: 0; }
+.pie li { margin: 0.35rem 0; }
+.pie .nota { color: var(--lima-claro); font-size: 0.9rem; }
+.pie .redes { padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid #1f4d1f; }
+.pie .redes-nota { margin: 0 0 0.75rem; font-size: 0.95rem; }
+
+/* Redes sociales: ícono + nombre, en píldoras de 48 px (pie de página, fondo verde oscuro) */
+.redes-lista { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pie .redes-lista li { margin: 0; }
+.redes-lista a {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0.5rem 1rem 0.5rem 0.75rem;
+  border: 2px solid var(--crema); border-radius: 999px; color: var(--crema); font-weight: 700; text-decoration: none;
+}
+.redes-lista svg { flex: none; }
+.redes-lista a:hover { background: var(--lima); border-color: var(--lima); color: var(--verde-oscuro); }
+@media (max-width: 30rem) {
+  /* Celular: 2 columnas parejas, más fáciles de tocar que una fila que se corta */
+  /* minmax(0, 1fr) y overflow-wrap: con el espaciado de texto aumentado (WCAG 1.4.12), el nombre baja de línea en vez de desbordar */
+  .redes-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .redes-lista a { display: flex; min-width: 0; }
+  .redes-lista a span { min-width: 0; overflow-wrap: anywhere; }
+}
+.pie .licencia { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #1f4d1f; font-size: 0.9rem; }
+.pie .licencia p { margin: 0; max-width: 60rem; }
+
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Noticias: tarjetas */
+.listado-noticias { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); margin: 1rem 0 1.5rem; }
+.tarjeta-noticia { display: flex; flex-direction: column; border: 1px solid var(--gris-linea); border-radius: 6px; overflow: hidden; background: var(--blanco); }
+.tarjeta-noticia img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.tarjeta-noticia-texto { padding: 1rem; }
+.tarjeta-noticia-texto p { margin: 0.5rem 0 0; }
+.tarjeta-noticia-meta { font-size: 0.9rem; font-weight: 500; }
+.tarjeta-noticia-titulo { font-size: 1.15rem; margin: 0.5rem 0 0; }
+.tarjeta-noticia-titulo a { color: var(--verde-oscuro); text-decoration: none; }
+
+/* ─── Tarjeta completa clickeable (noticias y álbumes) ───────────────────────
+   Un solo enlace (el del título) se estira con ::after para cubrir toda la tarjeta.
+   - Lector de pantalla: anuncia solo el título, no la tarjeta completa.
+   - Teclado: una parada por tarjeta; el foco se dibuja alrededor de la tarjeta (WCAG 2.4.7).
+   - Mouse y dedo: toda la caja responde, incluida la foto (área táctil amplia, WCAG 2.5.5).
+   Para agregar otro enlace dentro de la tarjeta, darle position: relative; z-index: 1. */
+.tarjeta-enlace { position: relative; transition: border-color 0.15s, box-shadow 0.15s; }
+.tarjeta-enlace-principal::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.tarjeta-enlace-principal:focus-visible { outline: none; }
+.tarjeta-enlace-principal:focus-visible::after { outline: 3px solid var(--verde-oscuro); outline-offset: 3px; border-radius: 6px; }
+.tarjeta-enlace:hover { border-color: var(--verde-oscuro); box-shadow: 0 2px 10px rgb(0 51 0 / 0.18); }
+.tarjeta-enlace:hover .tarjeta-enlace-principal,
+.tarjeta-enlace-principal:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; }
+/* El atributo hidden (filtros de /noticias/) debe ganarle a display: flex */
+.tarjeta-enlace[hidden] { display: none; }
+
+/* ─── Álbumes de fotos (Flickr) ─────────────────────────────────────────────
+   En celular: fila compacta (miniatura a la izquierda) para no alargar la portada.
+   Desde 40rem: grilla de tarjetas como las noticias. */
+.listado-albumes { list-style: none; padding: 0; display: grid; gap: 1rem; margin: 1rem 0 1.5rem; }
+.tarjeta-album {
+  display: grid; grid-template-columns: 7.5rem 1fr; align-items: center;
+  border: 1px solid var(--gris-linea); border-radius: 6px; overflow: hidden; background: var(--blanco);
+}
+.tarjeta-album img { width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: var(--crema); }
+.tarjeta-album-texto { padding: 0.75rem 1rem; }
+.tarjeta-album-titulo { font-size: 1.05rem; margin: 0; }
+.tarjeta-album-titulo a { color: var(--verde-oscuro); text-decoration: none; }
+.tarjeta-album-meta { font-size: 0.9rem; margin: 0.35rem 0 0; }
+.albumes-intro { max-width: 48rem; }
+.tarjeta-album-sin-portada { display: block; aspect-ratio: 1 / 1; background: var(--crema); }
+@media (min-width: 40rem) {
+  .listado-albumes { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.5rem; }
+  .tarjeta-album { grid-template-columns: 1fr; align-items: stretch; }
+  .tarjeta-album img, .tarjeta-album-sin-portada { aspect-ratio: 4 / 3; height: auto; }
+  .tarjeta-album-texto { padding: 1rem; }
+}
+
+/* Noticias: filtros */
+.filtros-noticias { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin: 1rem 0 0.5rem; }
+.filtros-noticias label { display: block; font-weight: 700; }
+.filtros-noticias select {
+  min-height: 48px; min-width: 14rem; max-width: 100%; font: inherit; padding: 0.5rem 0.75rem;
+  border: 2px solid var(--verde-oscuro); border-radius: 4px; background: var(--blanco); color: var(--texto);
+}
+
+/* Noticias: la noticia */
+.noticia { max-width: 48rem; padding-bottom: 1rem; }
+.noticia-categoria { margin: 0 0 0.5rem; font-weight: 700; }
+.noticia-categoria a { color: var(--verde); }
+.noticia-fecha { margin: -0.5rem 0 1.5rem; font-weight: 500; }
+.noticia figure { margin: 1.5rem 0; }
+.noticia figure img { width: 100%; height: auto; display: block; border-radius: 4px; }
+.noticia figcaption { font-size: 0.9rem; margin-top: 0.4rem; }
+.aviso-vencida { background: var(--amarillo); color: var(--texto); border-left: 6px solid var(--verde-oscuro); padding: 0.75rem 1rem; margin: 1rem 0; }
+.aviso-vencida p { margin: 0; }
+.aviso-vencida a { color: var(--texto); font-weight: 700; }
+/* Texto justificado (pedido de Comunicaciones). WCAG 2.1 AA no lo prohíbe, pero el justificado crea
+   espacios irregulares que dificultan la lectura a personas con dislexia o baja visión (WCAG 1.4.8, AAA).
+   Para reducirlo: guiones automáticos en español, y alineado a la izquierda en pantallas angostas (celular). */
+.noticia-cuerpo p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 40rem) { .noticia-cuerpo p { text-align: left; hyphens: manual; } }
+.mas-noticias { border-top: 6px solid var(--verde); padding-top: 1rem; margin-top: 2rem; }
+
+/* Páginas de texto largo (privacidad) */
+.ficha-texto { max-width: 48rem; padding-bottom: 3rem; }
+.ficha-texto table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+.ficha-texto th, .ficha-texto td { border: 1px solid var(--gris-linea); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.ficha-texto th { background: var(--crema); }
+@media (max-width: 40rem) { .ficha-texto table { display: block; overflow-x: auto; } }
+
+/* Contacto: bloques por necesidad */
+.bloque-contacto { margin: 1rem 0; padding: 1rem 1.25rem; border-left: 6px solid var(--verde); background: var(--crema); }
+.bloque-contacto h2, .bloque-contacto h3 { margin-top: 0; }
+.bloque-contacto p:last-child, .bloque-contacto ul:last-child { margin-bottom: 0; }
+.bloque-urgente { border-left-color: var(--verde-oscuro); background: var(--blanco); border: 2px solid var(--verde-oscuro); border-left-width: 6px; }
+.telefonos { list-style: none; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.telefonos a {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 56px; padding: 0.5rem 1rem;
+  background: var(--verde-oscuro); color: var(--crema); border-radius: 6px; text-decoration: none; font-weight: 500;
+}
+.telefonos a strong { color: var(--lima); font-size: 1.4rem; font-weight: 900; }
+.telefonos a:hover { text-decoration: underline; }
+
+/* Contacto: lugares de atención */
+.oficinas { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.oficina { border: 1px solid var(--gris-linea); border-top: 6px solid var(--verde-oscuro); border-radius: 6px; padding: 1rem 1.25rem; }
+.oficina h3 { margin-top: 0; }
+.oficina dt { font-weight: 700; margin-top: 0.75rem; }
+.oficina dd { margin: 0; }
+.oficina dd ul { margin: 0; padding-left: 1.25rem; }
+/* Dato pendiente: se distingue por texto ("Por confirmar") y no solo por el estilo (WCAG 1.4.1) */
+.por-confirmar { font-style: italic; }
+
+kbd { font-family: inherit; font-weight: 700; border: 1px solid var(--gris-linea); border-radius: 3px; padding: 0 0.3em; background: var(--crema); }
+
+/* ─── Campañas y servicios destacados ───────────────────────────────────────
+   Tarjeta: gráfica 4:3 (1200 × 900 px) + tipo + título + resumen. Toda la tarjeta es clickeable (.tarjeta-enlace). */
+.tarjeta-campana {
+  display: flex; flex-direction: column; height: 100%;
+  border: 1px solid var(--gris-linea); border-radius: 6px; overflow: hidden; background: var(--blanco);
+}
+.tarjeta-campana img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--crema); }
+.tarjeta-campana-texto { padding: 1rem; }
+.tarjeta-campana-texto p { margin: 0.5rem 0 0; }
+.tarjeta-campana-texto .tarjeta-campana-tipo { margin: 0; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--verde); }
+.tarjeta-campana-titulo { font-size: 1.15rem; margin: 0.35rem 0 0; }
+.tarjeta-campana-titulo a { color: var(--verde-oscuro); text-decoration: none; }
+
+/* Página /campanas/: grilla, sin carrusel */
+.listado-campanas { list-style: none; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); margin: 1.5rem 0 2rem; }
+
+/* Carrusel de la portada: fila deslizable con "scroll snap" (nativo del navegador, sin librerías).
+   Celular: 1 tarjeta + borde de la siguiente · Tablet: 2 · Computador: 3 + borde de la cuarta. */
+.carrusel-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin: 2rem 0 0.75rem; }
+.carrusel-cabecera h2 { margin: 0; }
+.carrusel-controles { display: flex; align-items: center; gap: 0.5rem; }
+.carrusel-controles[hidden] { display: none; }
+.carrusel-contador { font-weight: 700; min-width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.carrusel-boton {
+  width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--verde-oscuro); border-radius: 50%; background: var(--blanco); color: var(--verde-oscuro);
+  font: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer;
+}
+.carrusel-boton:hover { background: var(--verde-oscuro); color: var(--blanco); }
+.carrusel-boton[aria-disabled="true"] { border-color: var(--gris-linea); color: var(--gris-linea); background: var(--blanco); cursor: default; }
+.carrusel-pista {
+  list-style: none; margin: 0 -6px 1rem; padding: 6px 6px 1rem;  /* el relleno deja ver el marco de foco */
+  display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 1rem;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 6px;
+  scrollbar-width: thin; scrollbar-color: var(--gris-linea) transparent;
+}
+.carrusel-pista > li { scroll-snap-align: start; min-width: 0; }
+@media (min-width: 40rem) { .carrusel-pista { grid-auto-columns: calc(50% - 1.75rem); gap: 1.5rem; } }
+@media (min-width: 64rem) { .carrusel-pista { grid-auto-columns: calc(33.333% - 1.75rem); } }
+@media (prefers-reduced-motion: no-preference) { .carrusel-pista { scroll-behavior: smooth; } }
+
+/* ─── Documentos oficiales (decretos, ordenanzas, reglamentos) ──────────────
+   Etiquetas: un solo estilo para todos los tipos (el tipo se lee en el texto, no se distingue solo por color, WCAG 1.4.1). */
+.listado-documentos { list-style: none; padding: 0; margin: 1rem 0 1.5rem; border-top: 1px solid var(--gris-linea); }
+.documento { padding: 1rem 0; border-bottom: 1px solid var(--gris-linea); }
+.documento[hidden] { display: none; }
+.documento-etiquetas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.4rem; }
+.etiqueta-tipo, .etiqueta-nuevo, .etiqueta-estado {
+  display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; line-height: 1.4;
+}
+.etiqueta-tipo { background: var(--crema); color: var(--verde-oscuro); border: 1px solid var(--verde-oscuro); }
+.etiqueta-nuevo { background: var(--amarillo); color: var(--texto); border: 1px solid var(--amarillo); }    /* 12,96:1 */
+.etiqueta-estado { background: var(--blanco); color: var(--texto); border: 1px dashed var(--texto); }
+.documento-titulo { font-size: 1.1rem; margin: 0; line-height: 1.35; }
+.documento-titulo a { color: var(--verde-oscuro); }
+.documento-meta { margin: 0.4rem 0 0; font-size: 0.95rem; }
+.listado-documentos.compacto .documento-titulo { font-size: 1.05rem; }
+.filtros-documentos .filtro-texto { flex: 1 1 18rem; }
+.filtros-documentos input[type="search"] {
+  width: 100%; min-height: 48px; font: inherit; padding: 0.5rem 0.75rem;
+  border: 2px solid var(--verde-oscuro); border-radius: 4px; background: var(--blanco); color: var(--texto);
+}
+.normativa-intro, .normativa-ayuda { max-width: 48rem; }
+.documento-ficha { max-width: 48rem; padding-bottom: 1rem; }
+.documento-resumen { font-size: 1.1rem; }
+.documento-datos { margin: 1.5rem 0; border-top: 1px solid var(--gris-linea); }
+.documento-datos > div { display: grid; gap: 0.25rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--gris-linea); }
+.documento-datos dt { font-weight: 700; }
+.documento-datos dd { margin: 0; }
+@media (min-width: 40rem) { .documento-datos > div { grid-template-columns: 14rem 1fr; } }
+
+/* Portada: lista + accesos rápidos por tipo (al lado en computador, debajo en celular) */
+.documentos-recientes-cuerpo { display: grid; gap: 1.5rem; }
+.documentos-accesos h3 { margin-top: 0; font-size: 1.1rem; }
+.documentos-accesos ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.documentos-accesos a {
+  display: flex; align-items: center; min-height: 56px; padding: 0.75rem 1rem;
+  border: 2px solid var(--verde-oscuro); border-radius: 6px; background: var(--blanco);
+  color: var(--verde-oscuro); font-weight: 700; text-decoration: none;
+}
+.documentos-accesos a::after { content: "→"; margin-left: auto; padding-left: 0.75rem; }
+.documentos-accesos a:hover { background: var(--verde-oscuro); color: var(--blanco); }
+@media (min-width: 56rem) {
+  .documentos-recientes-cuerpo { grid-template-columns: 1fr 17rem; align-items: start; }
+  .documentos-accesos { margin-top: 1rem; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PARTE 2: estilos propios de WordPress
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Texto solo para lector de pantalla (clase que usa WordPress) */
+.screen-reader-text {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Aviso de emergencia: franja superior en todas las páginas (Portada y sitio → Aviso de emergencia) */
+.aviso-emergencia { background: var(--amarillo); color: var(--texto); border-bottom: 3px solid var(--texto); }
+.aviso-emergencia p { margin: 0; padding: 0.75rem 0; font-weight: 500; }
+.aviso-emergencia a { color: var(--texto); font-weight: 700; }
+
+/* Logo (Apariencia → Personalizar → Identidad del sitio) */
+.marca img { display: block; max-height: 56px; width: auto; }
+
+/* Menú principal: página actual */
+.menu .current-menu-item > a,
+.menu .current-menu-ancestor > a,
+.menu .current_page_parent > a { text-decoration: underline; text-decoration-color: var(--lima); text-decoration-thickness: 3px; }
+
+/* Páginas y contenido escrito en el editor */
+.entrada { max-width: 48rem; padding-bottom: 2rem; }
+.entrada img, .noticia-cuerpo img, .ficha img { max-width: 100%; height: auto; }
+.entrada figure, .noticia-cuerpo figure, .ficha figure { margin: 1.5rem 0; }
+.entrada figcaption, .noticia-cuerpo figcaption, .ficha figcaption, .wp-caption-text { font-size: 0.9rem; margin-top: 0.35rem; }
+.entrada table, .noticia-cuerpo table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+.entrada th, .entrada td, .noticia-cuerpo th, .noticia-cuerpo td { border: 1px solid var(--gris-linea); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.entrada th, .noticia-cuerpo th { background: var(--crema); }
+.wp-block-table { overflow-x: auto; }
+.alignleft { float: left; margin: 0.25rem 1.5rem 1rem 0; max-width: 50%; }
+.alignright { float: right; margin: 0.25rem 0 1rem 1.5rem; max-width: 50%; }
+.aligncenter { display: block; margin-left: auto; margin-right: auto; }
+@media (max-width: 40rem) { .alignleft, .alignright { float: none; margin: 1rem 0; max-width: 100%; } }
+.wp-block-button__link { background: var(--verde-oscuro); color: var(--blanco); border-radius: 4px; font-weight: 700; padding: 0.7rem 1.25rem; text-decoration: none; }
+
+/* Paginación */
+.paginacion { margin: 2rem 0; }
+.paginacion .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.paginacion .page-numbers {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0.25rem 0.75rem;
+  border: 2px solid var(--verde-oscuro); border-radius: 4px; color: var(--verde-oscuro); font-weight: 700; text-decoration: none;
+}
+.paginacion .page-numbers.current { background: var(--verde-oscuro); color: var(--blanco); }
+.paginacion a.page-numbers:hover { background: var(--crema); }
+.paginacion .dots { border-color: transparent; }
+
+/* Resultados de búsqueda */
+.resultados { list-style: none; padding: 0; margin: 1.5rem 0; max-width: 48rem; }
+.resultados li { padding: 1rem 0; border-bottom: 1px solid var(--gris-linea); }
+.resultados h2 { font-size: 1.15rem; margin: 0.25rem 0; }
+.resultados p { margin: 0.25rem 0 0; }
+
+/* Temas con sus fichas (índice de trámites) */
+.tema-bloque { margin: 0 0 2rem; }
+.tema-bloque h2 a { color: var(--verde-oscuro); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Direcciones municipales (plantilla "Direcciones municipales", inc/directorio.php).
+   Copiado de prototipo/src/styles/global.css: mismo diseño que el prototipo y la landing.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.directorio [hidden] { display: none !important; }
+.antetitulo { margin: 0 0 0.25rem; font-weight: 900; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--verde); }
+.buscador-dir { margin: 1.5rem 0 2rem; }
+.buscador-dir .etiqueta { flex-basis: 100%; margin: 0; min-height: 1.4em; }
+.indice-dir h2 { margin-top: 0; }
+.indice-dir .accesos a > span { display: block; }
+.indice-total { display: block; font-weight: 300; font-size: 0.9rem; color: var(--texto); }
+.accesos a:hover .indice-total { color: var(--crema); }
+
+.direccion { margin: 2rem 0; padding: 1.25rem 1.5rem 1.5rem; border: 1px solid var(--gris-linea); border-top: 6px solid var(--verde-oscuro); border-radius: 6px; scroll-margin-top: 4rem; }
+.direccion > h2 { margin-top: 0; }
+.direccion > h3 { font-size: 1.2rem; margin: 1.5rem 0 0.75rem; }
+.direccion-descripcion { max-width: 48rem; margin: 0 0 0.75rem; }
+.volver { margin: 1rem 0 0; font-size: 0.95rem; }
+
+.personas { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.persona { background: var(--crema); border-left: 6px solid var(--verde-oscuro); padding: 1rem; }
+.persona p { margin: 0; }
+.persona-cargo { font-size: 0.95rem; font-weight: 700; color: var(--verde); }
+.persona-nombre { font-weight: 700; }
+.persona-medios { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.persona-medios li { margin: 0.25rem 0; }
+
+.contacto-dir { display: grid; gap: 0.5rem; margin: 0; }
+.contacto-dir div { display: grid; grid-template-columns: 6rem 1fr; gap: 0.75rem; }
+.contacto-dir dt { font-weight: 700; }
+.contacto-dir dd { margin: 0; overflow-wrap: anywhere; }
+.contacto-dir a[href^="tel:"] { white-space: nowrap; }
+.contacto-compacto { margin-top: 0.25rem; font-size: 0.95rem; }
+.contacto-compacto div { grid-template-columns: 5rem 1fr; }
+
+.unidades-dir { margin-top: 1.5rem; border: 1px solid var(--gris-linea); border-radius: 6px; }
+.unidades-dir > summary { cursor: pointer; min-height: 48px; padding: 0.75rem 1rem; font-weight: 700; color: var(--verde-oscuro); }
+.unidades-dir[open] > summary { border-bottom: 1px solid var(--gris-linea); }
+.arbol-dir { list-style: none; margin: 0; padding: 0.5rem 1rem; }
+.arbol-dir .arbol-dir { padding: 0 0 0 1.5rem; margin-top: 0.5rem; }
+.arbol-dir li { padding: 0.5rem 0; overflow-wrap: anywhere; }
+.unidad-nombre { margin: 0; font-weight: 500; }
+.unidad-tipo { font-size: 0.85rem; font-weight: 300; margin-left: 0.25rem; }
+.unidad-descripcion { margin: 0.25rem 0 0; font-size: 0.95rem; max-width: 46rem; }
+
+.destacadas-dir { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; }
+.destacada-dir { border: 1px solid var(--gris-linea); border-radius: 6px; padding: 1rem 1.5rem 1.5rem; }
+.destacada-dir h4 { margin: 0 0 0.75rem; font-size: 1.15rem; font-weight: 900; color: var(--verde-oscuro); }
+.destacada-dir .personas { margin-bottom: 1rem; }
+
+.unidad-info { border: 1px solid var(--gris-linea); border-radius: 4px; background: var(--blanco); }
+.unidad-info > summary { cursor: pointer; padding: 0.6rem 0.75rem; min-height: 44px; }
+.unidad-info > summary:hover, .unidad-info[open] > summary { background: var(--crema); }
+.unidad-info[open] > summary { border-bottom: 1px solid var(--gris-linea); }
+.unidad-info > summary .unidad-nombre { color: var(--verde-oscuro); }
+.unidad-detalle { padding: 0.5rem 0.75rem 0.75rem; }
+.directorio-intro { margin-bottom: 1rem; }
